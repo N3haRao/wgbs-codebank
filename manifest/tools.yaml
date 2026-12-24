@@ -1,0 +1,22 @@
+# The code bank's steps and what each needs: read by the site (PoleStarAI) to show progress and check the server.
+code_bank: wgbs-codebank
+version: 0.1.0
+runner: scripts/run_wgbs.R
+env: envs/wgbs                     # $COPILOT_HOME/envs/wgbs (install/install_wgbs.sh)
+tests: tests/run_tests.R
+inputs:
+  fastq: sample sheet with sample_id, group, fastq_1 (+ fastq_2); needs genome_fasta
+  calls: sample sheet with sample_id, group, calls (Bismark CX / cytosine report, Bismark .cov, or allc); genome_fasta optional (sequence context)
+steps:
+  - {id: W01, name: W01_validate_inputs, critical: true, title: "Check inputs"}
+  - {id: W02, name: W02_trim_qc, critical: true, title: "Trim reads", fastq_only: true, tools: [trim_galore, cutadapt, fastqc]}
+  - {id: W03, name: W03_align, critical: true, title: "Align (Bismark)", fastq_only: true, tools: [bismark, bowtie2, samtools]}
+  - {id: W04, name: W04_call_methylation, critical: true, title: "Call methylation", fastq_only: true, tools: [bismark_methylation_extractor]}
+  - {id: W05, name: W05_levels_qc, critical: true, title: "Methylation levels (mCG, mCA, ...) and quality"}
+  - {id: W06, name: W06_regions_profiles, critical: false, title: "Profiles across genes", needs: gtf_file}
+  - {id: W07, name: W07_samples, critical: false, title: "Sample PCA and correlation"}
+  - {id: W08, name: W08_differential, critical: false, title: "Differential methylation (DSS)", needs: two groups with >= 2 samples}
+  - {id: W09, name: W09_report, critical: false, title: "Report"}
+packages:
+  R: [DSS, bsseq, rtracklayer, GenomicRanges, Biostrings, data.table, ggplot2, pheatmap, optparse, yaml, jsonlite]
+  tools: [bismark, bowtie2, samtools, trim_galore, cutadapt, fastqc]
