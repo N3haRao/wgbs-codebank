@@ -1,0 +1,67 @@
+# =============================================================================
+# Default parameters of the WGBS code bank
+# =============================================================================
+# Whole-genome bisulfite sequencing: QC, alignment (Bismark), methylation calls, methylation levels in every
+# sequence context (mCG and non-CpG: mCA, mCT, mCC), profiles across genes, sample structure and differential
+# methylation (DSS). A run's own config only lists what it changes. Precedence (later wins): this file < --config < --set.
+# =============================================================================
+
+# ---- Run ---------------------------------------------------------------------
+run_name: wgbs
+seed: 42
+
+# ---- Inputs --------------------------------------------------------------------
+sample_sheet: null            # one row per sample: sample_id, group, and EITHER fastq_1 (+ fastq_2 for paired-end)
+                              # OR calls (a Bismark cytosine report, Bismark .cov file or allc file). Optional: sex, batch.
+calls_format: auto            # auto | bismark_cx | bismark_cov | allc
+genome_fasta: null            # the genome (FASTA): needed to align FASTQ files, and to tell the sequence context
+                              # (CA, CT, CC) when the calls do not give it (Bismark .cov, allc with CG/CHG/CHH only)
+bismark_index: null           # a folder prepared with bismark_genome_preparation; made from genome_fasta if not given
+gtf_file: null                # gene annotation of the same genome: profiles across genes, promoters, gene-level mCA, DMR genes
+gene_biotypes: [protein_coding]   # genes used for profiles (when the GTF has biotypes)
+min_gene_length: 2000
+chromosomes: []               # limit the analysis to these chromosomes (e.g. [chr19] for a quick look); [] = all
+
+# ---- W02 trimming and QC (FASTQ only) ----------------------------------------------
+trim: true                    # Trim Galore: adapters, low-quality ends (Phred < trim_quality), reads shorter than min_read_length
+trim_quality: 20
+min_read_length: 20
+clip_r1: 0                    # bases cut from the 5' end of read 1 / read 2 (library-specific bias; check the M-bias plot)
+clip_r2: 0
+
+# ---- W03 alignment (FASTQ only) ------------------------------------------------------
+non_directional: false        # true for non-directional libraries (e.g. some single-cell and PBAT protocols)
+deduplicate: true             # remove PCR duplicates (deduplicate_bismark); keep false for RRBS
+bismark_parallel: 2           # Bismark instances run at once (each uses several cores)
+
+# ---- W05 levels and QC -------------------------------------------------------------
+min_conversion: 0.99          # bisulfite conversion below this (from the unmethylated lambda spike-in) is flagged
+min_coverage_site: 5          # CpG sites with fewer reads are not used for PCA and differential methylation
+chunk_lines: 2000000          # lines read at a time (memory)
+threads: 4                    # samples read at the same time in W05 (each needs ~2-4 GB for a whole mammalian genome)
+
+# ---- W06 regions and profiles --------------------------------------------------------
+flank_bp: 2000                # profiles: this much upstream and downstream of each gene ...
+flank_bins: 10                #   ... in this many bins each side
+body_bins: 20                 #   ... and the gene body scaled to this many bins
+promoter_bp: 1000             # promoter = TSS +- this
+
+# ---- W08 differential methylation (DSS) --------------------------------------------------
+control: null                 # the reference group (e.g. WT, glia); filled in by W01 when there are exactly two groups
+case: null                    # the compared group
+dml_smoothing: true           # DSS smooths CpG levels over neighbouring sites (recommended for WGBS)
+smoothing_span: 500           # bp
+dmr_delta: 0.1                # DMRs: |difference in mCG| of at least this (0.1 = 10 percentage points)
+dmr_p_threshold: 0.00001      # DSS callDMR p-value threshold for the CpGs a DMR is built from
+dmr_min_length: 50            # bp
+dmr_min_cpg: 3
+dmr_merge_distance: 100       # bp: DMRs closer than this are merged
+gene_ch_test: true            # also test non-CpG (mCA) methylation per gene body between the groups
+gene_ch_context: CA           # CA (neurons' main non-CpG context) or CH (all non-CpG)
+gene_ch_min_coverage: 200     # gene bodies with fewer CA reads per sample are not tested
+gene_ch_fdr: 0.05
+gene_ch_delta: 0.01           # |difference in gene-body mCA| (0.01 = 1 percentage point: mCA levels are small)
+
+# ---- Figures --------------------------------------------------------------------------
+group_colours: []             # e.g. ["neuron=#D55E00", "glia=#0072B2"]
+n_top_dmrs: 12                # DMRs drawn as region plots
