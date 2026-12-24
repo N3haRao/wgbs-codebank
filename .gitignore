@@ -1,0 +1,6 @@
+# Analysis runs and test output
+runs/
+tests/output/
+Rplots.pdf
+.Rhistory
+.RData
