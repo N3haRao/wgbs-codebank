@@ -2,7 +2,7 @@
 
 Tested R and command-line steps for **whole-genome bisulfite sequencing (WGBS)**: from reads (or existing methylation calls) to methylation levels in every context (**mCG, mCA, mCT, mCC**), profiles across genes, sample QC and **differentially methylated regions**. Written for mouse and human brain studies, where neurons carry high non-CpG (mostly mCA) methylation. Works for any genome that has a FASTA file and a GTF.
 
-It is one of the lab's code banks behind the PoleStarAI site (with [rnaseq-codebank](https://github.com/N3haRao/rnaseq-codebank) and msi-codebank). Every step can also be run by hand.
+It is one of the lab's code banks behind the PoleStarAI site (with [rnaseq-codebank](https://github.com/N3haRao/rnaseq-codebank) and [msi-codebank](https://github.com/N3haRao/msi-codebank)). Every step can also be run by hand.
 
 ## What it does
 
