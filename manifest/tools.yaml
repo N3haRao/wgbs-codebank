@@ -1,6 +1,6 @@
 # The code bank's steps and what each needs: read by the site (PoleStarAI) to show progress and check the server.
 code_bank: wgbs-codebank
-version: 0.1.0
+version: 0.1.2
 runner: scripts/run_wgbs.R
 env: envs/wgbs                     # $COPILOT_HOME/envs/wgbs (install/install_wgbs.sh)
 tests: tests/run_tests.R
