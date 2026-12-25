@@ -17,7 +17,7 @@ suppressPackageStartupMessages({
 })
 if (!exists("REPO_ROOT")) stop("Set REPO_ROOT before sourcing R/utils.R")
 
-CODE_BANK_VERSION <- "0.1.0"
+CODE_BANK_VERSION <- "0.1.2"
 
 # The steps, in order. W02-W04 run only when the samples start from FASTQ files.
 WGBS_STEPS <- list(
@@ -121,6 +121,9 @@ read_samples <- function(run_dir) {
 pkg_versions <- function(pkgs) {
   v <- vapply(pkgs, function(p) if (requireNamespace(p, quietly = TRUE)) as.character(utils::packageVersion(p)) else NA_character_, character(1))
   as.list(v[!is.na(v)])
+}
+digest_string <- function(x) {   # md5 of a string (via a temporary file: no extra package)
+  f <- tempfile(); on.exit(unlink(f)); writeLines(x, f); unname(tools::md5sum(f))
 }
 md5_of <- function(paths) {
   paths <- paths[file.exists(paths)]
